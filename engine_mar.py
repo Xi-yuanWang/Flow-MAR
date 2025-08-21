@@ -65,7 +65,7 @@ def train_one_epoch(model, vae,
             x = posterior.sample().mul_(0.2325)
 
         # forward
-        with torch.cuda.amp.autocast():
+        with torch.amp.autocast("cuda", torch.bfloat16):
             loss = model(x, labels)
 
         loss_value = loss.item()
@@ -152,7 +152,7 @@ def evaluate(model_without_ddp, vae, ema_params, args, epoch, batch_size=16, log
 
         # generation
         with torch.no_grad():
-            with torch.cuda.amp.autocast():
+            with torch.amp.autocast("cuda", torch.bfloat16):
                 sampled_tokens = model_without_ddp.sample_tokens(bsz=batch_size, num_iter=args.num_iter, cfg=cfg,
                                                                  cfg_schedule=args.cfg_schedule, labels=labels_gen,
                                                                  temperature=args.temperature)
@@ -185,7 +185,7 @@ def evaluate(model_without_ddp, vae, ema_params, args, epoch, batch_size=16, log
     if use_ema:
         print("Switch back from ema")
         model_without_ddp.load_state_dict(model_state_dict)
-
+    '''
     # compute FID and IS
     if log_writer is not None:
         if args.img_size == 256:
@@ -216,10 +216,10 @@ def evaluate(model_without_ddp, vae, ema_params, args, epoch, batch_size=16, log
         print("FID: {:.4f}, Inception Score: {:.4f}".format(fid, inception_score))
         # remove temporal saving folder
         shutil.rmtree(save_folder)
-
+    '''
     torch.distributed.barrier()
     time.sleep(10)
-
+    
 
 def cache_latents(vae,
                   data_loader: Iterable,

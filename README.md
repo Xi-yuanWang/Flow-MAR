@@ -68,11 +68,7 @@ Given that our data augmentation consists of simple center cropping and random f
 the VAE latents can be pre-computed and saved to `CACHED_PATH` to save computations during MAR training:
 
 ```
-torchrun --nproc_per_node=8 --nnodes=1 --node_rank=0 \
-main_cache.py \
---img_size 256 --vae_path pretrained_models/vae/kl16.ckpt --vae_embed_dim 16 \
---batch_size 128 \
---data_path ${IMAGENET_PATH} --cached_path ${CACHED_PATH}
+CUDA_VISIBLE_DEVICES=1,2,3,4,5,6,7 nohup torchrun --nproc_per_node=7 main_cache.py --img_size 256 --vae_path MARDATA/pretrained_models/vae/kl16.ckpt --vae_embed_dim 16 --batch_size 128 --data_path /data1/prune/imagenet/ --cached_path MARDATA/cache > cache.out &
 ```
 
 ## Usage
@@ -86,7 +82,7 @@ Run our interactive visualization [demo](http://colab.research.google.com/github
 python demo/gradio_app.py 
 ```
 
-
+CUDA_VISIBLE_DEVICES=1,2,3,4,5,6,7 torchrun --nproc_per_node=7 main_mar.py --img_size 256 --vae_path MARDATA/pretrained_models/vae/kl16.ckpt --vae_embed_dim 16 --vae_stride 16 --patch_size 1 --model mar_base --diffloss_d 3 --diffloss_w 1024 --epochs 400 --warmup_epochs 100 --batch_size 192 --blr 1.0e-4 --diffusion_batch_mul 4 --output_dir MARDATA/diffout --resume MARDATA/diffout --data_path /data1/prune/imagenet --online_eval --eval_freq 10 --num_images 1000 --use_cached --cached_path MARDATA/cache  > diff.out &
 
 ### Training
 Script for the default setting (MAR-L, DiffLoss MLP with 3 blocks and a width of 1024 channels, 400 epochs):

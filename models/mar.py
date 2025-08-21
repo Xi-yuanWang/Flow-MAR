@@ -159,6 +159,7 @@ class MAR(nn.Module):
         orders = torch.Tensor(np.array(orders)).cuda().long()
         return orders
 
+    @torch.compiler.disable
     def random_masking(self, x, orders):
         # generate token mask
         bsz, seq_len, embed_dim = x.shape
@@ -237,6 +238,7 @@ class MAR(nn.Module):
         loss = self.diffloss(z=z, target=target, mask=mask)
         return loss
 
+    @torch.compile
     def forward(self, imgs, labels):
 
         # class embed
